@@ -148,7 +148,7 @@ static void init_system(void)
     }
 #ifdef HAVE_PS2_DRIVERS
     init_memcard_driver(true);
-    if (!g_disc) init_usb_driver();
+    if (!g_disc) init_usb_driver(true);
     init_joystick_driver(true);
 #ifdef HAVE_AUDSRV
     init_audio_driver();
