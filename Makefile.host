@@ -1,0 +1,12 @@
+# PC test harness: runs the real DS game scripts through bind.c with a software renderer.
+# Uses the system's liblua5.4 (only a .so is installed here, so host/lua.h declares the API).
+CC      ?= gcc
+LUA_SO  ?= /usr/lib/x86_64-linux-gnu/liblua5.4.so.0
+CFLAGS  := -O1 -g -Wall -Wextra -Ihost -Ips2 -fsanitize=address,undefined -fno-omit-frame-pointer
+SRC     := ps2/pak.c ps2/snd.c ps2/bind.c ps2/runner.c ps2/gfx_soft.c host/host_main.c
+
+hostrun: $(SRC) ps2/*.h host/*.h
+	$(CC) $(CFLAGS) -o $@ $(SRC) $(LUA_SO) -lm
+
+clean:
+	rm -f hostrun
