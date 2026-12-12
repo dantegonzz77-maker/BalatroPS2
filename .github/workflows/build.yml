@@ -8,14 +8,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Descargar los archivos del port de DS
+        run: git clone --depth 1 https://github.com/mphzz/Balatro-DS-Port.git ds_project
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
       - name: Pillow (para empaquetar sprites)
         run: pip install pillow
-      - name: Revisar que esté el proyecto de DS
+      - name: Revisar archivos del juego
         run: |
-          test -f ds_project/index.lua || { echo "Falta ds_project/index.lua: subí la carpeta del port de DS como ds_project/"; exit 1; }
+          test -f ds_project/index.lua || { echo "No se encontró ds_project/index.lua"; exit 1; }
+          test -d ds_project/src || { echo "No se encontró ds_project/src"; exit 1; }
+          test -d ds_project/sprites || { echo "No se encontró ds_project/sprites"; exit 1; }
       - name: Empaquetar recursos (BALATRO.PAK)
         run: python3 tools/pack_assets.py ds_project build/BALATRO.PAK
       - name: Bajar Lua 5.1.5
