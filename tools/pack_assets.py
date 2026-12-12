@@ -33,7 +33,7 @@ FONT_CELL_W, FONT_CELL_H, FONT_COLS, FONT_ROWS = 6, 11, 16, 6   # ASCII 32..127
 
 def font_atlas():
     """White 6x11 glyphs for ASCII 32..127 on transparent (tinted at draw time)."""
-    f = ImageFont.load_default()
+    f = ImageFont.load_default_imagefont()
     img = Image.new("RGBA", (FONT_CELL_W * FONT_COLS, FONT_CELL_H * FONT_ROWS), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     for i in range(FONT_COLS * FONT_ROWS):
