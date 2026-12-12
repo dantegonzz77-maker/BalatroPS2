@@ -1,0 +1,35 @@
+# Compila BALATRO.ELF + ISO en los servidores de GitHub (no hace falta PC).
+# Uso: pestaña "Actions" -> "Build Balatro PS2" -> "Run workflow". El resultado queda
+# como "Artifacts" (balatro-ps2) al terminar. Usá un repositorio PRIVADO.
+name: Build Balatro PS2
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Pillow (para empaquetar sprites)
+        run: pip install pillow
+      - name: Revisar que esté el proyecto de DS
+        run: |
+          test -f ds_project/index.lua || { echo "Falta ds_project/index.lua: subí la carpeta del port de DS como ds_project/"; exit 1; }
+      - name: Empaquetar recursos (BALATRO.PAK)
+        run: python3 tools/pack_assets.py ds_project build/BALATRO.PAK
+      - name: Bajar Lua 5.1.5
+        run: sh tools/fetch_lua.sh
+      - name: Compilar el ELF con ps2dev
+        run: docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest make
+      - name: Generar la ISO
+        run: python3 tools/make_iso.py BALATRO.ELF build/BALATRO.PAK dist
+      - name: Armar carpetas para OPL
+        run: |
+          mkdir -p out/APPS/BALATRO out/CD
+          cp BALATRO.ELF build/BALATRO.PAK out/APPS/BALATRO/
+          cp dist/*.iso out/CD/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balatro-ps2
+          path: out
