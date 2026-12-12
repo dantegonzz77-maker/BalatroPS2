@@ -2,7 +2,10 @@
 # Uso: pestaña "Actions" -> "Build Balatro PS2" -> "Run workflow". El resultado queda
 # como "Artifacts" (balatro-ps2) al terminar. Usá un repositorio PRIVADO.
 name: Build Balatro PS2
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
